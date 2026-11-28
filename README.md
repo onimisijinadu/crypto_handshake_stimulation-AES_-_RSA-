@@ -1,49 +1,83 @@
-RSA-AES HYBRID CRYPTOGRAPHY SIMULATION
-Usability test pack
-=====================================================
+# RSA-AES Hybrid Cryptography Simulation
 
-WHAT THIS IS
-A small Python program that shows how a client and a server share a secret
-key (using RSA) and then exchange encrypted messages (using AES). Both parts
-run on your own computer. Nothing is sent over the Internet.
+A final year project (Department of Cyber Security) that shows, step by step, how a client and a server use **RSA** and **AES** together to communicate securely. It runs entirely on your own computer (localhost), so nothing is sent over the Internet.
 
-FILES IN THIS FOLDER
-  server.py   the server program
-  client.py   the client program
-  README.txt  this file
+## What it demonstrates
 
-STEP 1 - INSTALL (one time only)
-  1. Install Python 3 from https://www.python.org/downloads/
-     (on Windows, tick "Add Python to PATH" during installation).
-  2. Open a terminal (Windows: search for "PowerShell") and type:
-         pip install pycryptodome
-  3. Optional: install Wireshark from https://www.wireshark.org/ if you want
-     to look at the network traffic (Task 6 below).
+1. The server creates an RSA-2048 key pair and sends its **public key** to the client.
+2. The client creates a random 128-bit **AES session key**, encrypts it with the server's public key (RSA-OAEP with SHA-256), and sends it to the server once.
+3. The server recovers the AES key with its **private key**.
+4. Every message is then encrypted with **AES-GCM**. The server decrypts it and checks its authentication tag.
 
-STEP 2 - OPEN TWO TERMINALS IN THIS FOLDER
-  Open two terminal windows and go to this folder in both, for example:
-         cd C:\path\to\this\folder
+Both programs print each step in the terminal, so you can follow the process. You can also watch the traffic in Wireshark and confirm that the messages travel as unreadable ciphertext.
 
-STEP 3 - DO THE TASKS (in this order)
-  Task 1. In terminal 1 type:     python server.py
-          Wait until it says "Waiting for client....."
-  Task 2. In terminal 2 type:     python client.py
-          Both windows now show the keys being exchanged. Wait until the
-          client says:   Enter message for server:
-  Task 3. Type any short message in the client window and press Enter.
-          Read what appears in BOTH windows.
-  Task 4. Send a second message.
-  Task 5. Type   end   in the client window to finish. Check that both
-          programs stop.
-  Task 6. (Optional) With Wireshark open on the loopback adapter and the
-          filter  tcp.port == 5000, repeat Tasks 1-5 and look at the packets.
-          Start the capture BEFORE you run client.py.
+> This is an educational simulation, not a production security tool. It supports one client and one server on localhost and is not a full implementation of TLS.
 
-IF SOMETHING GOES WRONG
-  - "ModuleNotFoundError: No module named 'Crypto'"  ->  run:  pip install pycryptodome
-  - "Address already in use"  ->  close any old server window and try again.
-  - Always start the SERVER first, then the CLIENT.
+## Files
 
-AFTER THE TASKS
-  Please answer the short questionnaire you were given. There are no right or
-  wrong answers. We are testing the system, not you.
+| File        | Purpose            |
+| ----------- | ------------------ |
+| `server.py` | The server program |
+| `client.py` | The client program |
+| `README.md` | This file          |
+
+## Requirements
+
+- Python 3.10 or later
+- The PyCryptodome library
+- Wireshark (optional, only to inspect the traffic)
+
+```
+pip install pycryptodome
+```
+
+If that fails on Windows, use `python -m pip install pycryptodome`.
+
+## How to run
+
+Open **two terminals** in the project folder.
+
+**Terminal 1 (start the server first):**
+
+```
+python server.py
+```
+
+Wait for `Waiting for client.....`
+
+**Terminal 2:**
+
+```
+python client.py
+```
+
+When you see `Enter message for server:`, type a message and press Enter. Send at least two messages, then type `end` to finish.
+
+## Tasks for testers
+
+1. Start the server.
+2. Start the client and watch the key exchange in both terminals.
+3. Send a message and read what both terminals show.
+4. Send a second message.
+5. Type `end` and check that both programs stop.
+6. _(Optional)_ Start Wireshark on the loopback adapter with the filter `tcp.port == 5000` **before** starting the client, repeat steps 1 to 5, and look at the captured packets.
+
+## Troubleshooting
+
+| Problem                                         | Fix                                       |
+| ----------------------------------------------- | ----------------------------------------- |
+| `ModuleNotFoundError: No module named 'Crypto'` | Run `pip install pycryptodome`            |
+| `Address already in use`                        | Close any old server window and try again |
+| Nothing happens in the client                   | Make sure the server was started first    |
+
+## Feedback form
+
+After testing, please complete the short questionnaire (about 5 minutes):
+
+(https://docs.google.com/forms/d/e/1FAIpQLSdJ582K5qRRCyQ10V4Q6unhA3bgDy00PWa71_Uc5bLhJGS97A/viewform?usp=dialog)
+
+Your answers are anonymous and are used only for my final year project.
+
+## Author
+
+Abdulmumin Adoza, Department of Cyber Security, Bayero University Kano.
